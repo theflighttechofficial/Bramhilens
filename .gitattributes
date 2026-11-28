@@ -1,0 +1,14 @@
+# Keep line endings consistent between Windows and the Linux/macOS build machines.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.bin binary
+*.onnx binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.keystore binary
+*.jar binary

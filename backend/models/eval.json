@@ -1,0 +1,16 @@
+{
+  "0.3": {
+    "akshara_error_rate": 0.4828,
+    "median_panel_error": 0.0801,
+    "panels_le_10pct_error": 0.575,
+    "segmentation_exact": 0.55,
+    "panels": 40
+  },
+  "0.6": {
+    "akshara_error_rate": 0.3987,
+    "median_panel_error": 0.0909,
+    "panels_le_10pct_error": 0.55,
+    "segmentation_exact": 0.5,
+    "panels": 40
+  }
+}

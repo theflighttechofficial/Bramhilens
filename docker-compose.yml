@@ -1,0 +1,12 @@
+services:
+  kalmozhi:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    ports: ["8000:8000"]
+    volumes: ["kalmozhi-data:/data"]
+    environment:
+      # Optional AI interpretation via any OpenAI-compatible server (e.g. Ollama on the host):
+      # KALMOZHI_LLM_URL: http://host.docker.internal:11434/v1
+      # KALMOZHI_LLM_MODEL: qwen3:4b
+      KALMOZHI_CORS: "*"
+volumes:
+  kalmozhi-data:

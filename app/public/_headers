@@ -1,0 +1,7 @@
+# Netlify / Cloudflare Pages headers: always revalidate the service worker and HTML.
+/sw.js
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Content-Type: application/manifest+json

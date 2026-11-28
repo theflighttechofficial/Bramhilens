@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/data/
+training/data/
+backend/models/glyphnet.pt
+app/node_modules/
+app/dist/
+app/android/app/build/
+app/android/.gradle/
+app/android/app/src/main/assets/public/
+.env
+
+app/tests/fixtures/
+app/dist-native/
+
+# Native build outputs and private signing keys (the shared debug key is committed on purpose)
+app/ios/App/App/public/
+app/ios/DerivedData/
+*.jks
+release.keystore
+*.mobileprovision
+*.p12

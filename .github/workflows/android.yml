@@ -1,0 +1,92 @@
+# Builds the BrahmiLens Android app.
+#  - Always: an installable APK (signed with the shared debug key in the repo, so updates install over it).
+#  - If the release-key secrets are set: a signed release APK and an AAB for Google Play as well.
+# Run it from the Actions tab ("Run workflow"); the Release workflow also calls it.
+name: Android app
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Version name, e.g. 1.2.0
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    env:
+      BRAHMILENS_VERSION_CODE: ${{ github.run_number }}
+      BRAHMILENS_VERSION_NAME: ${{ inputs.version || format('1.0.{0}', github.run_number) }}
+      # Secrets can't be used directly in `if:`, so expose "is a release key configured?" as an env var.
+      HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build the web app
+        run: npm run build
+
+      - name: Copy the web app into the Android project
+        run: npx cap sync android
+
+      - name: Build the APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Build signed release APK and AAB (only when secrets are set)
+        if: env.HAS_RELEASE_KEY == 'true'
+        working-directory: app/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          BRAHMILENS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BRAHMILENS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BRAHMILENS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          export BRAHMILENS_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Collect the files
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/out/BrahmiLens.apk"
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/BrahmiLens-release.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/BrahmiLens-release.aab"
+          fi
+          ls -la "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: brahmilens-android
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 30

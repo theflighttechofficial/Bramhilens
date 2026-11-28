@@ -1,0 +1,79 @@
+# Builds both apps and publishes them as a GitHub Release, so the website's download buttons work.
+# Start it either way:
+#   - Actions tab > Release > Run workflow, and type a version such as v1.0.0, or
+#   - push a git tag:  git tag v1.0.0 && git push origin v1.0.0
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to create, e.g. v1.0.0
+        required: true
+        default: v1.0.0
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          case "$TAG" in v*) ;; *) TAG="v$TAG" ;; esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    uses: ./.github/workflows/android.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets: inherit
+
+  ios:
+    needs: version
+    uses: ./.github/workflows/ios.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    needs: [version, android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - run: ls -la dist
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: BrahmiLens ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          make_latest: 'true'
+          files: dist/*
+          body: |
+            **BrahmiLens ${{ needs.version.outputs.tag }}** — read and write Tamil-Brahmi, offline.
+
+            | File | For |
+            |---|---|
+            | `BrahmiLens.apk` | Android 7.0+ — download on the phone and open it (allow installs from your browser when asked). |
+            | `BrahmiLens-unsigned.ipa` | iPhone / iPad (iOS 15+) — install with a sideloading tool such as Sideloadly, which signs it with your Apple ID. |
+            | `BrahmiLens-release.apk` / `.aab` | Only present when a release signing key is configured (Google Play uses the `.aab`). |
+
+            The web app works on any device without installing: open the website and choose “Open app”.

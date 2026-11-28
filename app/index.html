@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#12100e" />
+    <title>BrahmiLens · read &amp; write Tamil-Brahmi, the script of the oldest Tamil inscriptions</title>
+    <meta name="description" content="BrahmiLens reads 2,000-year-old Tamil-Brahmi stone inscriptions from a phone photo, writes your name and words in Tamil-Brahmi, and works offline. Free for Android, iPhone and the web." />
+    <meta property="og:title" content="BrahmiLens — read the stones, write like the ancients" />
+    <meta property="og:description" content="Point your phone at a Tamil-Brahmi inscription and read it in modern Tamil, or carve your own name in the script. Runs on-device, works offline." />
+    <meta property="og:image" content="./og-image.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <header class="nav" id="top">
+      <a class="logo" href="./"><img src="./icons/icon-192.png" alt="" width="34" height="34" /><span>BrahmiLens</span></a>
+      <nav aria-label="Sections">
+        <a href="#write">Write</a>
+        <a href="#how">How it reads</a>
+        <a href="#finds">Famous finds</a>
+        <a href="#get">Get the app</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn primary sm" href="./app.html">Open app</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-bg brahmi" aria-hidden="true">𑀓𑀮𑁆 𑀧𑁂𑀘𑀼𑀫𑁆 𑀢𑀫𑀺𑀵𑁆 𑀯𑀸𑀵𑁆𑀓 𑀅𑀢𑀺𑀬𑀷𑁆 𑀦𑁂𑀝𑀼𑀫𑀸𑀷𑁆 𑀅𑀜𑁆𑀘𑀺 𑀫𑀢𑀺𑀭𑁃 𑀧𑀸𑀷𑁃 𑀑𑀶𑀺 𑀇𑀴𑀗𑁆𑀓𑀝𑀼𑀗𑁆𑀓𑁄 𑀧𑁂𑀭𑀼𑀫𑁆𑀧𑀢𑀷𑁆 𑀓𑀮𑁆</div>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="kicker">Tamil-Brahmi · <span class="tamil">தமிழி</span> · <span class="brahmi">𑀢𑀫𑀺𑀵𑀺</span></p>
+            <h1>Read the stones.<br /><em>Write like the ancients.</em></h1>
+            <p class="lede">Tamil was first written about 2,200 years ago, in a script almost nobody can read today. BrahmiLens reads those carvings from a phone photo — and turns your own name into the same letters.</p>
+            <div class="cta">
+              <a class="btn primary lg" href="./app.html">Open BrahmiLens</a>
+              <a class="btn ghost lg" href="#get">Get the Android &amp; iPhone app</a>
+            </div>
+            <ul class="stats">
+              <li><b>2,200</b><span>years of Tamil writing</span></li>
+              <li><b>189</b><span>letter shapes it knows</span></li>
+              <li><b>100%</b><span>on your device</span></li>
+            </ul>
+          </div>
+          <div class="hero-visual">
+            <div class="phone">
+              <img src="./screens/app-result.jpg" alt="BrahmiLens reading a Tamil-Brahmi inscription" />
+            </div>
+            <figure class="float-card">
+              <canvas id="hero-stone" width="560" height="300" aria-label="Your name carved in Tamil-Brahmi"></canvas>
+              <figcaption><span id="hero-name" class="tamil">தமிழ்</span><small>carved on this page, in your browser</small></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="write" class="writer">
+        <div class="wrap">
+          <p class="kicker">New · English → Tamil-Brahmi</p>
+          <h2>Your name, the way Tamil was first written</h2>
+          <p class="section-lede">Type a name or a few English words. BrahmiLens spells it in Tamil, then in Tamil-Brahmi, and carves it into stone — offline, right here.</p>
+          <div class="writer-grid">
+            <div class="writer-in card">
+              <div class="seg" role="tablist" aria-label="Mode">
+                <button role="tab" class="on" data-mode="sound" aria-selected="true">Spell a name</button>
+                <button role="tab" data-mode="meaning" aria-selected="false">Translate words</button>
+              </div>
+              <label for="w-in" class="label">Type here</label>
+              <input id="w-in" value="Varun" autocomplete="off" spellcheck="false" />
+              <div class="chips">
+                <button class="chip" data-t="Priya" data-m="sound">Priya</button>
+                <button class="chip" data-t="Karthik" data-m="sound">Karthik</button>
+                <button class="chip" data-t="Madurai" data-m="sound">Madurai</button>
+                <button class="chip" data-t="Thank you" data-m="meaning">Thank you</button>
+                <button class="chip" data-t="Long live Tamil" data-m="meaning">Long live Tamil</button>
+                <button class="chip" data-t="Happy birthday" data-m="meaning">Happy birthday</button>
+              </div>
+              <p class="muted small" id="w-note">Spelt by sound: th = த, zh = ழ, aa / ee / oo = long vowels.</p>
+            </div>
+            <div class="writer-out card">
+              <p id="w-brahmi" class="brahmi w-brahmi" aria-live="polite"></p>
+              <p class="w-tamil"><span id="w-tamil" class="tamil"></span> · <span id="w-iso" class="iso"></span></p>
+              <div id="w-letters" class="letters" aria-label="Letter by letter"></div>
+              <div class="stone-wrap"><canvas id="w-stone" aria-label="Carving preview"></canvas></div>
+              <div class="w-actions">
+                <button class="btn ghost sm" id="w-style">Change stone</button>
+                <button class="btn ghost sm" id="w-save">Save image</button>
+                <a class="btn primary sm" href="./app.html#write">Share &amp; read it back in the app</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="how">
+        <div class="wrap">
+          <p class="kicker">How it reads a stone</p>
+          <h2>Four steps, all on your phone</h2>
+          <ol class="steps">
+            <li><img src="./screens/step-1.jpg" alt="Original photo of a carving" loading="lazy" /><b>1 · Photo</b><span>A weathered surface, uneven sunlight, lichen and cracks.</span></li>
+            <li><img src="./screens/step-2.jpg" alt="Clarified image" loading="lazy" /><b>2 · Clarify</b><span>Sunlight evened out, grain smoothed while keeping edges, local contrast raised.</span></li>
+            <li><img src="./screens/step-3.jpg" alt="Carved strokes found" loading="lazy" /><b>3 · Find letters</b><span>Carved strokes are picked out; vowel signs and the puḷḷi dot join their letter.</span></li>
+            <li><img src="./screens/step-4.jpg" alt="Letters read with confidence" loading="lazy" /><b>4 · Read</b><span>A small neural network names each of 189 letter shapes and shows how sure it is.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="finds" class="finds">
+        <div class="wrap">
+          <p class="kicker">Famous finds</p>
+          <h2>From Madurai’s caves to Egypt’s ports</h2>
+          <p class="section-lede">Tamil-Brahmi is cut above rock beds made for monks, scratched on household pots, and even found on a goldsmith’s stone in Thailand.</p>
+          <div id="finds-row" class="finds-row"></div>
+          <p class="center"><a class="btn ghost" href="./app.html#explore">Explore all finds, with a map</a></p>
+        </div>
+      </section>
+
+      <section id="features" class="features">
+        <div class="wrap">
+          <p class="kicker">Everything in the app</p>
+          <h2>Made for curious people — and for the field</h2>
+          <div class="grid">
+            <article><span class="ico brahmi">𑀓</span><h3>Read any photo</h3><p>Camera or gallery. Every letter is coloured by how sure the reader is, with its top alternatives one tap away.</p></article>
+            <article><span class="ico brahmi">𑀯</span><h3>Write &amp; carve</h3><p>English or Tamil to Tamil-Brahmi, letter by letter, then a photo-like carving in granite, sandstone, laterite or on a potsherd.</p></article>
+            <article><span class="ico brahmi">𑀫</span><h3>Explore the finds</h3><p>Mangulam, Jambai, Pugalur, Keeladi, Quseir al-Qadim and more — what they say and why they matter, on a map.</p></article>
+            <article><span class="ico brahmi">𑀅</span><h3>Learn by playing</h3><p>A letter quiz with streaks and best scores, a letter of the day, the full chart and a short history of the script.</p></article>
+            <article><span class="ico brahmi">𑀊</span><h3>Works offline</h3><p>The reader, the writer, the maps’ outlines and the quiz all work with no signal — even in a cave.</p></article>
+            <article><span class="ico brahmi">𑀏</span><h3>AI with your key</h3><p>Online, add a Claude, OpenAI, Gemini, OpenRouter or local-model key for full translations of readings and sentences.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="get" class="get">
+        <div class="wrap">
+          <p class="kicker">Get the app</p>
+          <h2>Free on Android, iPhone and the web</h2>
+          <div class="grid get-grid">
+            <article class="card">
+              <h3>Android</h3>
+              <p class="muted">Download the APK and open it. Android asks once to allow installs from your browser or file manager.</p>
+              <a class="btn primary" data-dl="apk" href="#">Download APK</a>
+              <p class="small muted">Android 7.0 or newer.</p>
+            </article>
+            <article class="card">
+              <h3>iPhone &amp; iPad</h3>
+              <p class="muted">Quickest: open this site in Safari, tap <b>Share</b> → <b>Add to Home Screen</b>. It works offline like an app.</p>
+              <a class="btn ghost" data-dl="ipa" href="#">Download IPA (sideload)</a>
+              <p class="small muted">The IPA needs a sideloading tool such as Sideloadly and your Apple ID; free accounts re-sign every 7 days.</p>
+            </article>
+            <article class="card">
+              <h3>Windows, Mac &amp; Linux</h3>
+              <p class="muted">Open the web app in Chrome or Edge and install it from the address bar. It opens in its own window.</p>
+              <a class="btn ghost" href="./app.html">Open the web app</a>
+              <button id="install-btn" class="btn primary" hidden>Install now</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="faq">
+        <div class="wrap narrow">
+          <p class="kicker">Questions</p>
+          <h2>Good to know</h2>
+          <details open><summary>What is Tamil-Brahmi?</summary><p>The earliest script used to write Tamil, from about the 3rd century BCE. It grew out of the Brahmi script and added letters for the Tamil sounds ழ, ள, ற and ன. Modern Tamil letters descend from it.</p></details>
+          <details><summary>How accurate is the reader?</summary><p>On clear carvings it reads most letters correctly; on badly weathered stone it will make mistakes. That is why every letter shows its confidence and can be corrected with a tap. Treat readings as a helpful first draft and check with an epigraphist before citing them.</p></details>
+          <details><summary>Is the English to Tamil-Brahmi translation exact?</summary><p>Names are spelt by sound, which works well for most Indian names — you can always fix the Tamil spelling by hand. Common words and phrases come from a built-in phrasebook. Whole sentences need an AI key and an internet connection.</p></details>
+          <details><summary>Does it upload my photos?</summary><p>No. Reading, writing and carving all happen on your device. Nothing leaves it unless you choose AI translation with your own key — then only the text (and, if you allow it, the photo) goes to the AI provider you picked.</p></details>
+          <details><summary>Why is the iPhone app a sideload?</summary><p>Publishing on the App Store needs a paid Apple developer account. Until then, the web app (Add to Home Screen) gives the full experience offline, and the IPA can be installed with a sideloading tool.</p></details>
+          <details><summary>Can I help?</summary><p>Yes. Corrections you make are saved as labelled letter crops; export them from Settings to help train a better reader. The source code is on GitHub.</p></details>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap center">
+          <p class="brahmi final-art" aria-hidden="true">𑀓𑀮𑁆 𑀧𑁂𑀘𑀼𑀫𑁆</p>
+          <h2><span class="tamil">கல் பேசும்.</span> The stone speaks.</h2>
+          <p class="muted">Give it a reader.</p>
+          <a class="btn primary lg" href="./app.html">Open BrahmiLens</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span>© <span id="year">2026</span> BrahmiLens · <span class="tamil">கல்மொழி</span> · Built by The Flight Tech Labs</span>
+        <span class="muted"><a data-dl="source" href="#">Source on GitHub</a> · Fonts: Noto Sans Brahmi, Noto Serif Tamil (SIL OFL) · Readings are machine output.</span>
+      </div>
+    </footer>
+    <script type="module" src="./src/site/main.ts"></script>
+  </body>
+</html>

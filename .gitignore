@@ -21,3 +21,6 @@ app/ios/DerivedData/
 release.keystore
 *.mobileprovision
 *.p12
+
+# Local-only notes
+HOW-TO-RUN-ACTIONS.md

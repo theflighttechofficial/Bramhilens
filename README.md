@@ -167,8 +167,8 @@ For the full design, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | **iPhone / iPad** | Open the website in Safari, then Share → **Add to Home Screen** (full offline app). Or sideload `BrahmiLens-unsigned.ipa` with Sideloadly. |
 | **Windows / macOS / Linux** | Open the web app in Chrome or Edge and click the install icon in the address bar. |
 
-To build the apps yourself from Windows without Android Studio or a Mac, follow
-**[HOW-TO-RUN-ACTIONS.md](HOW-TO-RUN-ACTIONS.md)**.
+To build the apps yourself without Android Studio or a Mac, open the **Actions** tab and run the
+**Android app** or **iOS app** workflow. The APK or IPA appears under the run's **Artifacts**.
 
 ## Quick start for developers
 
@@ -361,8 +361,7 @@ brahmilens/
 │   └── tests/                pytest suite
 ├── training/                 Synthetic data, training, export, evaluation, assets
 ├── docs/                     Architecture, research notes, roadmap, screenshots
-├── .github/workflows/        Android, iOS, Release, Pages, Tests
-└── HOW-TO-RUN-ACTIONS.md     Step-by-step: push, build the apps, install them
+└── .github/workflows/        Android, iOS, Release, Pages, Tests
 ```
 
 ## Tech stack

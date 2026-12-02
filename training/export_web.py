@@ -20,8 +20,8 @@ import torch.nn as nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kalmozhi.script import LABELS  # noqa: E402
-from train import GlyphNet  # noqa: E402
+from kalmozhi.script import LABELS, MODEL_LABELS  # noqa: E402
+from train import GlyphNet, load_glyphnet  # noqa: E402
 
 
 def fold(conv: nn.Conv2d, bn: nn.BatchNorm2d) -> tuple[np.ndarray, np.ndarray]:
@@ -72,7 +72,9 @@ def export(model: GlyphNet, out: Path) -> dict:
 
     out.mkdir(parents=True, exist_ok=True)
     np.concatenate(chunks).astype("<f4").tofile(out / "glyphnet.bin")
-    spec = {"name": "glyphnet-v1", "input": [1, 48, 48], "layers": layers, "labels": LABELS}
+    n_out = model.head[1].out_features
+    labels = MODEL_LABELS if n_out == len(MODEL_LABELS) else LABELS
+    spec = {"name": "glyphnet-v2" if n_out == len(MODEL_LABELS) else "glyphnet-v1", "input": [1, 48, 48], "layers": layers, "labels": labels}
     (out / "glyphnet.json").write_text(json.dumps(spec, ensure_ascii=False))
     return spec
 
@@ -82,8 +84,7 @@ def main() -> None:
     ap.add_argument("--weights", default="backend/models/glyphnet.pt")
     ap.add_argument("--out", default="app/public/model")
     a = ap.parse_args()
-    model = GlyphNet(len(LABELS))
-    model.load_state_dict(torch.load(a.weights, map_location="cpu"))
+    model = load_glyphnet(a.weights)
     export(model, Path(a.out))
     # self-check: numpy re-implementation is not needed; parity is tested from TypeScript.
     print("wrote", Path(a.out) / "glyphnet.json", Path(a.out) / "glyphnet.bin")

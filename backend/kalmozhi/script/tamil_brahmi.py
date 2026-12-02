@@ -86,6 +86,10 @@ def _build() -> list[Glyph]:
 GLYPHS: list[Glyph] = _build()
 LABELS: list[str] = [g.label for g in GLYPHS]
 BY_LABEL: dict[str, Glyph] = {g.label: g for g in GLYPHS}
+# The classifier has one extra output, "noise": marks that are not letters (pits, cracks, stains, stone
+# texture). Readers hide anything the model calls noise.
+NOISE_LABEL = "noise"
+MODEL_LABELS: list[str] = LABELS + [NOISE_LABEL]
 
 # Reverse maps for text conversion
 _B2CONS = {chr(cb): (cta, ciso) for _k, cta, cb, ciso in CONSONANTS}

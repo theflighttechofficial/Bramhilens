@@ -1,11 +1,17 @@
 # Roadmap
 
-## v0.2 — real-stone accuracy
-- [ ] Download the TBSI dataset (Mendeley, CC BY 4.0). Hand-label 1–2k glyph boxes with a small
-      labelling page built on the existing correction flow.
-- [ ] Fine-tune with `training/finetune_real.py`; report per-class accuracy on a held-out real set.
-- [ ] Stroke-based augmentation (Ayyoob & Ilyas 2024 reported +7–10% on Vatteluttu).
-- [ ] Temperature calibration so "80% confident" is right about 80% of the time.
+## Done in v1.1 — real letters
+- [x] Train on real Brahmi letters from five public datasets; held-out real test sets (mean top-1 35.6 % → 86.4 %).
+- [x] Real letter shapes carved through the stone simulator; stroke thickening/thinning augmentation.
+- [x] "Noise" class for marks that are not letters.
+- [x] Temperature calibration so "80% confident" is right about 80% of the time (ECE 0.006).
+- [x] Thorough reading: both polarities judged by the classifier, unsure letters re-read turned ±6°.
+
+## Next — real-stone accuracy
+- [ ] Download the TBSI dataset (Mendeley, CC BY 4.0; not reachable from the build machine). Hand-label
+      1–2k glyph boxes of real Tamil-Brahmi with a small labelling page built on the correction flow.
+- [ ] Real examples for the Tamil-only letters ḻ ḷ ṟ ṉ ṅ.
+- [ ] Fine-tune with `training/finetune_real.py` on exported corrections; per-class accuracy on real stone.
 
 ## v0.3 — better segmentation
 - [ ] Train a small detector (YOLO-nano / DBNet) on synthetic panels from `synth_inscription`

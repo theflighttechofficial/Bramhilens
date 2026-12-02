@@ -1,3 +1,4 @@
 -r ../backend/requirements.txt
 torch>=2.3
 onnx>=1.16
+py7zr>=0.22  # real_data.py fetch: unpacks the stone-patch archives

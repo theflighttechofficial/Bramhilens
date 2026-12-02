@@ -16,6 +16,10 @@ from .vision.segment import find_boxes, group_lines, word_breaks
 
 UNCERTAIN = 0.45  # glyphs below this confidence are flagged
 NOISE = 0.3  # below this a mark is hidden from the text (stain, pit, crack) — same as the web app
+# Thorough mode with automatic polarity reads the photo both ways (dark strokes and light strokes) and keeps the
+# other reading when it is clearly more letter-like. Same value as POLARITY_JUDGE_MARGIN in app/src/engine/client.ts.
+POLARITY_JUDGE_MARGIN = 0.3
+JUDGE_SAMPLE = 24  # the other reading is judged on at most this many boxes, evenly spaced (keeps it quick)
 
 
 @dataclass
@@ -24,6 +28,7 @@ class ReadOptions:
     explain_with_llm: bool = False
     return_images: bool = True
     top_k: int = 5
+    thorough: bool = False  # both stroke polarities when automatic, and unsure letters re-read turned ±6°
 
 
 def _png_b64(img: np.ndarray, max_side: int = 1200) -> str:
@@ -42,19 +47,43 @@ def _glyph_info(label: str) -> dict:
     return {"label": g.label, "brahmi": g.brahmi, "tamil": g.tamil, "iso": g.iso}
 
 
+def _segment(enh: Enhanced):
+    H, W = enh.gray.shape
+    lines = group_lines(find_boxes(enh.binary))
+    flat = [b for line in lines for b in line]
+    tiles = np.stack([
+        prepare_glyph(enh.gray[p.y:p.y2, p.x:p.x2], enh.dark_strokes)
+        for b in flat for p in [b.pad(max(2, int(0.12 * max(b.w, b.h))), W, H)]
+    ]) if flat else np.zeros((0, 48, 48), np.float32)
+    return lines, tiles
+
+
+def judge_sample(n: int) -> list[int]:
+    """Evenly spaced indices of at most JUDGE_SAMPLE boxes (same rule as judgeSample in client.ts)."""
+    return list(range(n)) if n <= JUDGE_SAMPLE else [i * n // JUDGE_SAMPLE for i in range(JUDGE_SAMPLE)]
+
+
+def letter_likeness(preds) -> float:
+    """How much a reading looks like letters rather than texture: mean (best letter − noise) over its boxes."""
+    return float(np.mean([p.confidence - p.noise for p in preds])) if preds else -1.0
+
+
 def read_image(data: bytes, clf: GlyphClassifier, opt: ReadOptions | None = None) -> dict:
     opt = opt or ReadOptions()
     img = load_image(data)
     enh: Enhanced = enhance(img, opt.dark_strokes)
-    H, W = enh.gray.shape
-    lines = group_lines(find_boxes(enh.binary))
-
-    flat = [(li, gi, b) for li, line in enumerate(lines) for gi, b in enumerate(line)]
-    tiles = np.stack([
-        prepare_glyph(enh.gray[p.y:p.y2, p.x:p.x2], enh.dark_strokes)
-        for _li, _gi, b in flat for p in [b.pad(max(2, int(0.12 * max(b.w, b.h))), W, H)]
-    ]) if flat else np.zeros((0, 48, 48), np.float32)
+    lines, tiles = _segment(enh)
     preds = clf.predict(tiles, top_k=opt.top_k)
+    if opt.thorough and opt.dark_strokes is None and clf.ready:
+        # read it the other way too (judged on a sample of its boxes); keep whichever looks more like letters
+        other = enhance(img, not enh.dark_strokes)
+        o_lines, o_tiles = _segment(other)
+        sample = clf.predict(o_tiles[judge_sample(len(o_tiles))], top_k=1) if len(o_tiles) else []
+        if sample and letter_likeness(sample) - letter_likeness(preds) >= POLARITY_JUDGE_MARGIN:
+            enh, lines, tiles = other, o_lines, o_tiles
+    if opt.thorough:
+        preds = clf.predict(tiles, top_k=opt.top_k, thorough=True)  # unsure letters re-read turned ±6°
+    H, W = enh.gray.shape
 
     out_lines, brahmi_parts, marked_parts, confs, hidden = [], [], [], [], 0
     k = 0
@@ -66,7 +95,8 @@ def read_image(data: bytes, clf: GlyphClassifier, opt: ReadOptions | None = None
             p = preds[k]
             k += 1
             info = _glyph_info(p.label)
-            is_hidden = p.confidence < NOISE
+            # hidden: the model calls it "not a letter", or it is too unsure to count
+            is_hidden = p.confidence < NOISE or p.noise > p.confidence
             glyphs.append({
                 **info,
                 "bbox": [round(v / enh.scale) for v in box.to_list()],

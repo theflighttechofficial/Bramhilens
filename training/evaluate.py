@@ -4,7 +4,7 @@ Measures akshara error rate (AER, Levenshtein over akshara units) of the full pi
 enhance -> segment -> classify. Ground truth comes from the rendered text.
 
 Usage:
-    python training/evaluate.py --panels 60 --severity 0.3 0.6
+    python training/evaluate.py --panels 60 --severity 0.3 0.6 [--modes fast thorough]
 """
 from __future__ import annotations
 
@@ -44,10 +44,17 @@ def main() -> None:
     ap.add_argument("--panels", type=int, default=40)
     ap.add_argument("--severity", type=float, nargs="+", default=[0.3, 0.6])
     ap.add_argument("--random-glyphs", action="store_true", help="random akshara strings instead of phrases")
+    ap.add_argument("--modes", nargs="+", default=["fast", "thorough"], choices=["fast", "thorough"])
     a = ap.parse_args()
     clf = GlyphClassifier()
     if not clf.ready:
         sys.exit("Model not found in backend/models. Run training/train.py first.")
+    report = {mode: evaluate(clf, a, mode == "thorough") for mode in a.modes}
+    out = Path(__file__).resolve().parents[1] / "backend" / "models" / "eval.json"
+    out.write_text(json.dumps(report, indent=2))
+
+
+def evaluate(clf: GlyphClassifier, a: argparse.Namespace, thorough: bool) -> dict:
     report = {}
     for sev in a.severity:
         errs = tot = seg_ok = 0
@@ -60,7 +67,7 @@ def main() -> None:
                 lines = [tamil_to_brahmi(PHRASES[k]) for k in rng.choice(len(PHRASES), 2, replace=False)]
             img = synth_inscription(lines, rng, severity=sev)
             data = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tobytes()
-            r = read_image(data, clf, ReadOptions(return_images=False))
+            r = read_image(data, clf, ReadOptions(return_images=False, thorough=thorough))
             gt, pr = units(" ".join(lines)), units(r["text"]["brahmi"])
             e = lev(gt, pr)
             errs += e
@@ -71,9 +78,8 @@ def main() -> None:
                             "median_panel_error": round(float(np.median(per_panel)), 4),
                             "panels_le_10pct_error": round(float(np.mean([x <= 0.1 for x in per_panel])), 3),
                             "segmentation_exact": round(seg_ok / a.panels, 3), "panels": a.panels}
-        print(sev, report[str(sev)])
-    out = Path(__file__).resolve().parents[1] / "backend" / "models" / "eval.json"
-    out.write_text(json.dumps(report, indent=2))
+        print("thorough" if thorough else "fast", sev, report[str(sev)], flush=True)
+    return report
 
 
 if __name__ == "__main__":

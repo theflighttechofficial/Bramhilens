@@ -9,12 +9,19 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
 from kalmozhi.script import tamil_to_brahmi  # noqa: E402
 from kalmozhi.synth import synth_inscription  # noqa: E402
 from kalmozhi.vision.enhance import _resize, enhance  # noqa: E402
 from kalmozhi.vision.normalize import prepare_glyph  # noqa: E402
 from kalmozhi.vision.segment import find_boxes, group_lines  # noqa: E402
+from kalmozhi.recognize.tta import rotate_tile  # noqa: E402
+
+import onnxruntime as ort  # noqa: E402
+
+# reference network: the shipped ONNX model (the app's glyphnet.json/bin are exported from the same weights)
+session = ort.InferenceSession(str(ROOT / "backend" / "models" / "glyphnet.onnx"), providers=["CPUExecutionProvider"])
 
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "app/tests/fixtures")
 out.mkdir(parents=True, exist_ok=True)
@@ -37,7 +44,12 @@ for i, (a, b) in enumerate(phrases * 2):
     gray.tofile(out / f"{i}_gray.u8")
     e.gray.tofile(out / f"{i}_enh.u8")
     e.binary.tofile(out / f"{i}_bin.u8")
-    (np.array(tiles, np.float32) if tiles else np.zeros((0, 48, 48), np.float32)).tofile(out / f"{i}_tiles.f32")
+    t = np.array(tiles, np.float32) if tiles else np.zeros((0, 48, 48), np.float32)
+    t.tofile(out / f"{i}_tiles.f32")
+    # classifier reference: ONNX logits for these tiles, and the tiles turned +6° for thorough mode
+    logits = session.run(None, {"tile": t[:, None]})[0] if len(t) else np.zeros((0, 1), np.float32)
+    logits.astype(np.float32).tofile(out / f"{i}_logits.f32")
+    (np.stack([rotate_tile(x, 6) for x in t]) if len(t) else t).astype(np.float32).tofile(out / f"{i}_rot6.f32")
     meta.append({"i": i, "w": W, "h": H, "dark": e.dark_strokes, "lines": [[b.to_list() for b in l] for l in lines]})
 (out / "meta.json").write_text(json.dumps(meta))
 print(f"{len(meta)} fixtures -> {out}")

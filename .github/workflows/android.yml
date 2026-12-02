@@ -25,7 +25,7 @@ jobs:
         working-directory: app
     env:
       BRAHMILENS_VERSION_CODE: ${{ github.run_number }}
-      BRAHMILENS_VERSION_NAME: ${{ inputs.version || format('1.0.{0}', github.run_number) }}
+      BRAHMILENS_VERSION_NAME: ${{ inputs.version || format('1.1.{0}', github.run_number) }}
       # Secrets can't be used directly in `if:`, so expose "is a release key configured?" as an env var.
       HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
@@ -44,9 +44,6 @@ jobs:
           cache: gradle
 
       - uses: android-actions/setup-android@v3
-        with:
-          # The action's default also installs the legacy "tools" package, which Google's SDK repo no longer serves.
-          packages: platform-tools
 
       - name: Install web dependencies
         run: npm ci

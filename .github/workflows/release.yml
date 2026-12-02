@@ -1,16 +1,16 @@
 # Builds both apps and publishes them as a GitHub Release, so the website's download buttons work.
 # Start it either way:
-#   - Actions tab > Release > Run workflow, and type a version such as v1.0.0, or
-#   - push a git tag:  git tag v1.0.0 && git push origin v1.0.0
+#   - Actions tab > Release > Run workflow, and type a version such as v1.1.0, or
+#   - push a git tag:  git tag v1.1.0 && git push origin v1.1.0
 name: Release
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Version tag to create, e.g. v1.0.0
+        description: Version tag to create, e.g. v1.1.0
         required: true
-        default: v1.0.0
+        default: v1.1.0
   push:
     tags: ['v*']
 

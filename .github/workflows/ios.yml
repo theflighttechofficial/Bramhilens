@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: app
     env:
-      VERSION_NAME: ${{ inputs.version || format('1.0.{0}', github.run_number) }}
+      VERSION_NAME: ${{ inputs.version || format('1.1.{0}', github.run_number) }}
     steps:
       - uses: actions/checkout@v6
 

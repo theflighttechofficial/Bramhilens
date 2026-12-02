@@ -3,7 +3,6 @@ import {
   clahe, closeEllipse, dilateRect, erodeRect, flattenBackground, gaussianBlurF32, gaussianBlurU8,
   guidedSmooth, histogram, meanStd, openEllipse, otsu, percentileU8, type U8,
 } from './imgproc'
-import { strokePolarityDark } from './normalize'
 
 export function enhanceGray(gray: U8, w: number, h: number): U8 {
   const flat = flattenBackground(gray, w, h, 0.15)
@@ -49,11 +48,12 @@ export function globalPolarity(gray: U8, w: number, h: number): boolean {
     const [, std] = meanStd(r)
     return (hi - med) / (std + 1e-6)
   }
-  const sDark = score(true)
-  const sLight = score(false)
-  if (Math.abs(sDark - sLight) < 0.05) return strokePolarityDark(gray, w, h)
-  return sDark > sLight
+  // Carved grooves usually photograph darker than the surface (84% of real inscription patches), so light
+  // strokes must win clearly — see LIGHT_MARGIN in backend/kalmozhi/vision/enhance.py.
+  return !(score(false) - score(true) > LIGHT_MARGIN)
 }
+
+export const LIGHT_MARGIN = 0.5
 
 /** "Virtual raking light" relief view (display only). */
 export function reliefMap(gray: U8, w: number, h: number): U8 {

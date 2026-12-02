@@ -93,11 +93,12 @@ async def read(
     image: Annotated[UploadFile, File()],
     polarity: Annotated[str, Form()] = "auto",
     explain: Annotated[bool, Form()] = False,
+    mode: Annotated[str, Form()] = "thorough",
 ) -> dict:
     data = await _read_upload(image)
     dark = {"auto": None, "dark": True, "light": False}.get(polarity)
     try:
-        return read_image(data, clf, ReadOptions(dark_strokes=dark, explain_with_llm=explain))
+        return read_image(data, clf, ReadOptions(dark_strokes=dark, explain_with_llm=explain, thorough=mode != "fast"))
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
 
@@ -111,12 +112,13 @@ async def save_scan(
     lon: Annotated[float | None, Form()] = None,
     notes: Annotated[str | None, Form()] = None,
     polarity: Annotated[str, Form()] = "auto",
+    mode: Annotated[str, Form()] = "thorough",
 ) -> dict:
     data = await _read_upload(image)
     if lat is not None and not -90 <= lat <= 90 or lon is not None and not -180 <= lon <= 180:
         raise HTTPException(400, "Invalid coordinates.")
     dark = {"auto": None, "dark": True, "light": False}.get(polarity)
-    reading = read_image(data, clf, ReadOptions(dark_strokes=dark, return_images=False))
+    reading = read_image(data, clf, ReadOptions(dark_strokes=dark, return_images=False, thorough=mode != "fast"))
     sid = store.save_scan(data, reading, title, place, lat, lon, notes)
     return {"id": sid, "reading": reading}
 

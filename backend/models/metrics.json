@@ -1,86 +1,93 @@
 {
-  "params": 364341,
-  "data": "training/data/synth.npz",
+  "params": 631134,
+  "widths": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "data": "training/data/synth.npz,training/data/real_carved.npz,training/data/noise.npz",
+  "real": "training/data/real.npz",
+  "strong_aug": true,
+  "init": "training/runs/wide1/glyphnet.pt",
   "history": [
     {
       "epoch": 1,
-      "loss": 4.841070287559819,
-      "train_acc": 0.044914756025867135,
-      "val_top1": 0.2019047619047619,
-      "val_top5": 0.5561904761904762,
-      "sec": 140
+      "loss": 1.0897,
+      "train_acc": 0.8705,
+      "val_top1": 0.9468,
+      "val_top5": 0.9907,
+      "sec": 353,
+      "real_handwritten": 0.8942,
+      "real_ashokan_hw": 0.9721,
+      "real_lanka_gan": 1.0,
+      "score": 0.9511
     },
     {
       "epoch": 2,
-      "loss": 2.381576787661553,
-      "train_acc": 0.49845972957084067,
-      "val_top1": 0.6393650793650794,
-      "val_top5": 0.9204232804232805,
-      "sec": 154
+      "loss": 1.0137,
+      "train_acc": 0.882,
+      "val_top1": 0.9447,
+      "val_top5": 0.9886,
+      "sec": 322,
+      "real_handwritten": 0.9295,
+      "real_ashokan_hw": 0.9761,
+      "real_lanka_gan": 1.0,
+      "score": 0.9566
     },
     {
       "epoch": 3,
-      "loss": 1.3440158427315274,
-      "train_acc": 0.7909465020576132,
-      "val_top1": 0.8713227513227513,
-      "val_top5": 0.9716402116402116,
-      "sec": 152
+      "loss": 0.9784,
+      "train_acc": 0.8903,
+      "val_top1": 0.9484,
+      "val_top5": 0.9914,
+      "sec": 324,
+      "real_handwritten": 0.9167,
+      "real_ashokan_hw": 0.9681,
+      "real_lanka_gan": 1.0,
+      "score": 0.955
     },
     {
       "epoch": 4,
-      "loss": 1.1231099277184613,
-      "train_acc": 0.8671840094062316,
-      "val_top1": 0.8806349206349207,
-      "val_top5": 0.9697354497354498,
-      "sec": 149
-    },
-    {
-      "epoch": 5,
-      "loss": 1.0141599468789613,
-      "train_acc": 0.894861845972957,
-      "val_top1": 0.9324867724867725,
-      "val_top5": 0.9896296296296296,
-      "sec": 128
-    },
-    {
-      "epoch": 6,
-      "loss": 0.9411469573991429,
-      "train_acc": 0.9145679012345679,
-      "val_top1": 0.9485714285714286,
-      "val_top5": 0.9925925925925926,
-      "sec": 117
-    },
-    {
-      "epoch": 7,
-      "loss": 0.8866815722962816,
-      "train_acc": 0.9265608465608466,
-      "val_top1": 0.9464550264550264,
-      "val_top5": 0.9919576719576719,
-      "sec": 130
-    },
-    {
-      "epoch": 8,
-      "loss": 0.8426304560840165,
-      "train_acc": 0.9393062904174015,
-      "val_top1": 0.9566137566137566,
-      "val_top5": 0.9944973544973545,
-      "sec": 137
-    },
-    {
-      "epoch": 9,
-      "loss": 0.8089514873533793,
-      "train_acc": 0.9480305702527925,
-      "val_top1": 0.9572486772486772,
-      "val_top5": 0.9936507936507937,
-      "sec": 132
-    },
-    {
-      "epoch": 10,
-      "loss": 0.7924604864053205,
-      "train_acc": 0.9523104056437389,
-      "val_top1": 0.9591534391534392,
-      "val_top5": 0.9944973544973545,
-      "sec": 145
+      "loss": 0.9512,
+      "train_acc": 0.8963,
+      "val_top1": 0.9512,
+      "val_top5": 0.9914,
+      "sec": 336,
+      "real_handwritten": 0.9199,
+      "real_ashokan_hw": 0.9761,
+      "real_lanka_gan": 1.0,
+      "score": 0.9583
     }
-  ]
+  ],
+  "test": {
+    "temperature": 0.6556,
+    "ece_before": 0.0656,
+    "ece_after": 0.006,
+    "handwritten": {
+      "n": 460,
+      "top1": 0.9522,
+      "top5": 0.9957
+    },
+    "ashokan_hw": {
+      "n": 409,
+      "top1": 0.9902,
+      "top5": 1.0
+    },
+    "lanka_gan": {
+      "n": 882,
+      "top1": 1.0,
+      "top5": 1.0
+    },
+    "lanka_photo": {
+      "n": 454,
+      "top1": 0.5,
+      "top5": 0.6916
+    },
+    "pen_photo": {
+      "n": 115,
+      "top1": 0.8783,
+      "top5": 0.9217
+    }
+  }
 }

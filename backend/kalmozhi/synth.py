@@ -141,6 +141,23 @@ def synth_glyph(text: str, rng: np.random.Generator, severity: float | None = No
     if severity is None:
         severity = float(rng.uniform(0.1, 1.0))
     mask = render_mask(text, size=int(rng.integers(56, 96)))
+    return _carve_crop(mask, rng, severity)
+
+
+def synth_from_mask(mask: np.ndarray, rng: np.random.Generator, severity: float | None = None) -> np.ndarray:
+    """Carve any letter shape (tight mask, float [0, 1] or uint8) — e.g. a real written or carved letter
+    from training/real_data.py — into a weathered stone crop, exactly like the font glyphs."""
+    if severity is None:
+        severity = float(rng.uniform(0.1, 1.0))
+    mask = mask.astype(np.float32)
+    if mask.max() > 1.0:
+        mask = mask / 255.0
+    s = int(rng.integers(56, 96)) / max(mask.shape)
+    mask = cv2.resize(mask, (max(4, int(mask.shape[1] * s)), max(4, int(mask.shape[0] * s))), interpolation=cv2.INTER_LINEAR)
+    return _carve_crop(mask, rng, severity)
+
+
+def _carve_crop(mask: np.ndarray, rng: np.random.Generator, severity: float) -> np.ndarray:
     # random aspect squeeze and rotation
     sx, sy = rng.uniform(0.8, 1.2), rng.uniform(0.8, 1.2)
     mask = cv2.resize(mask, (max(4, int(mask.shape[1] * sx)), max(4, int(mask.shape[0] * sy))))

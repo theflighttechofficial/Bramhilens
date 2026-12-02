@@ -166,6 +166,15 @@ async def main() -> None:
             check(f"AI test connection ({provider})", txt.startswith("✓"), txt)
             if provider == "custom":
                 await page.screenshot(path=str(SHOTS / "app-settings.png"), full_page=True)
+        # reading mode: thorough by default, fast and strict selectable
+        await expect(page.get_by_role("radio", name="Thorough")).to_have_attribute("aria-checked", "true")
+        await page.get_by_role("radio", name="Fast").click()
+        mode = await page.evaluate("localStorage.getItem('kalmozhi.scanMode')")
+        await page.get_by_role("radio", name="Thorough").click()
+        await page.get_by_label("Strict checking", exact=False).check()
+        strict = await page.evaluate("localStorage.getItem('kalmozhi.strict')")
+        await page.get_by_label("Strict checking", exact=False).uncheck()
+        check("settings: reading mode + strict checking", mode == "fast" and strict == "1", f"{mode} {strict}")
         await tab(page, "Write").click()
         await page.get_by_role("button", name="Translate the whole sentence with AI").click()
         await expect(page.locator("#write-tamil")).to_have_value("நன்றி நண்பரே", timeout=20_000)
@@ -248,6 +257,9 @@ async def main() -> None:
         await d.wait_for_function("document.querySelector('.pill.ok') !== null", timeout=60_000)
         await d.locator(".sample").nth(2).click()
         await d.wait_for_selector(".result .script-brahmi", timeout=120_000)
+        # light letters on this stone: thorough mode reads it both ways and must keep the light reading
+        t3 = (await d.locator(".script-tamil").text_content()) or ""
+        check("thorough: light-letter stone read both ways", "அதிட்டானம்" in t3, t3.replace("\n", " / "))
         await d.screenshot(path=str(SHOTS / "app-desktop-result.png"))
         await d.evaluate("document.documentElement.dataset.theme='dark'")
         await d.locator(".tabs button", has_text="Write").click()

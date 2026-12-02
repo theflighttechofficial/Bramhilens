@@ -1,13 +1,46 @@
 // Main-thread API for the on-device reader: decode → vision worker → classifier pool → Reading.
+import { STRICT_UNCERTAIN, loadScanMode, loadStrict } from '../lib/prefs'
 import type { Alt, Glyph, Reading, Views } from '../types'
 import { BY_LABEL } from '../lib/brahmi'
 import { NOISE, recomputeText } from '../lib/reading'
 import { explainOffline } from './explain'
 import type { Polarity, Stage, VisionResult } from './process'
+import { THOROUGH_SURE } from './tta'
 
 export const MAX_SIDE = 1600
 export const UNCERTAIN = 0.45
-export const ENGINE = 'kalmozhi-web-0.2'
+export const ENGINE = 'brahmilens-web-1.1'
+/**
+ * Thorough mode with automatic polarity reads the photo both ways (dark strokes and light strokes) and keeps the
+ * other reading when it is clearly more letter-like. Same value as POLARITY_JUDGE_MARGIN in backend/kalmozhi/pipeline.py.
+ */
+export const POLARITY_JUDGE_MARGIN = 0.3
+/** The other reading is judged on at most this many boxes, evenly spaced (JUDGE_SAMPLE in pipeline.py). */
+export const JUDGE_SAMPLE = 24
+
+const TILE_SIZE = 48 * 48
+
+/** Copy the tiles at `idx` into one buffer. */
+function gather(tiles: Float32Array, idx: number[]): Float32Array {
+  const out = new Float32Array(idx.length * TILE_SIZE)
+  idx.forEach((i, j) => out.set(tiles.subarray(i * TILE_SIZE, (i + 1) * TILE_SIZE), j * TILE_SIZE))
+  return out
+}
+
+export function judgeSample(n: number): number[] {
+  if (n <= JUDGE_SAMPLE) return Array.from({ length: n }, (_, i) => i)
+  return Array.from({ length: JUDGE_SAMPLE }, (_, i) => Math.floor((i * n) / JUDGE_SAMPLE))
+}
+
+type Top = { idx: number[]; p: number[]; noise?: number }
+
+/** How much a reading looks like letters rather than texture: mean (best letter − noise) over its boxes. */
+export function letterLikeness(top: Top[]): number {
+  if (!top.length) return -1
+  let s = 0
+  for (const t of top) s += t.p[0] - (t.noise ?? 0)
+  return s / top.length
+}
 
 type Pending = { resolve: (v: any) => void; reject: (e: Error) => void; onProgress?: (p: any) => void }
 
@@ -130,19 +163,19 @@ async function vision(canvas: HTMLCanvasElement, polarity: Polarity, onStage: (s
   return workers[0].call({ type: 'vision', rgba, w: canvas.width, h: canvas.height, polarity }, [rgba], (p) => onStage(p.stage))
 }
 
-async function classify(tiles: Float32Array, onDone: (done: number, total: number) => void) {
+async function classify(tiles: Float32Array, thorough: boolean, onDone: (done: number, total: number) => void) {
   const workers = getPool()
   await Promise.all(workers.map((w) => w.ready))
   const n = tiles.length / 2304
-  if (!n) return { top: [] as { idx: number[]; p: number[] }[], labels: [] as string[] }
+  if (!n) return { top: [] as Top[], labels: [] as string[] }
   const parts = Math.min(workers.length, n)
   const per = Math.ceil(n / parts)
   const counts = new Array(parts).fill(0)
   const results = await Promise.all(
     Array.from({ length: parts }, (_, k) => {
       const chunk = tiles.slice(k * per * 2304, Math.min(n, (k + 1) * per) * 2304)
-      return workers[k].call<{ top: { idx: number[]; p: number[] }[]; labels: string[] }>(
-        { type: 'classify', tiles: chunk.buffer, topK: 5 }, [chunk.buffer],
+      return workers[k].call<{ top: Top[]; labels: string[] }>(
+        { type: 'classify', tiles: chunk.buffer, topK: 5, thorough }, [chunk.buffer],
         (p) => {
           counts[k] = p.done
           onDone(counts.reduce((a, b) => a + b, 0), n)
@@ -164,17 +197,43 @@ export async function readCanvas(canvas: HTMLCanvasElement, polarity: Polarity, 
   const t0 = performance.now()
   const report = (stage: Progress['stage'], f?: number) => onProgress?.({ stage, fraction: f ?? STAGE_FRACTION[stage] })
   report('decode')
-  const v = await vision(canvas, polarity, (s) => report(s))
+  const thorough = loadScanMode() === 'thorough'
+  const bothWays = thorough && polarity === 'auto'
+  let v = await vision(canvas, polarity, (s) => report(s))
   report('classify')
-  const { top, labels } = await classify(v.tiles, (d, n) => report('classify', 0.45 + 0.5 * (d / n)))
+  const end = thorough ? 0.65 : 0.95
+  let { top, labels } = await classify(v.tiles, false, (d, n) => report('classify', 0.45 + (end - 0.45) * (d / n)))
+  if (bothWays) {
+    // read it the other way too (judged on a sample of its boxes); keep whichever looks more like letters
+    const w = await vision(canvas, v.darkStrokes ? 'light' : 'dark', () => undefined)
+    const idx = judgeSample(w.tiles.length / TILE_SIZE)
+    if (idx.length) {
+      const s = await classify(gather(w.tiles, idx), false, (d, n) => report('classify', 0.65 + 0.1 * (d / n)))
+      if (letterLikeness(s.top) - letterLikeness(top) >= POLARITY_JUDGE_MARGIN) {
+        const o = await classify(w.tiles, false, (d, n) => report('classify', 0.75 + 0.1 * (d / n)))
+        v = w
+        top = o.top
+        labels = o.labels
+      }
+    }
+  }
+  if (thorough) {
+    // re-read the unsure letters, slightly turned (the worker applies the same rule, see tta.ts)
+    const unsure = top.flatMap((t, i) => (t.p[0] < THOROUGH_SURE && (t.noise ?? 0) < THOROUGH_SURE ? [i] : []))
+    if (unsure.length) {
+      const r = await classify(gather(v.tiles, unsure), true, (d, n) => report('classify', 0.85 + 0.1 * (d / n)))
+      unsure.forEach((i, j) => (top[i] = r.top[j]))
+    }
+  }
   report('explain')
+  const strict = loadStrict()
   let k = 0
   const lines = v.lines.map((line) => ({
     glyphs: line.map((gb): Glyph => {
       const t = top[k++]
       const best = labels[t.idx[0]]
       const alts: Alt[] = t.idx.slice(1).map((ix, j) => ({ ...info(labels[ix]), confidence: t.p[j + 1] }))
-      return { ...info(best), bbox: gb.bbox, confidence: t.p[0], uncertain: t.p[0] < UNCERTAIN, hidden: t.p[0] < NOISE, alternatives: alts, wordEnd: gb.wordEnd, predicted: best }
+      return { ...info(best), bbox: gb.bbox, confidence: t.p[0], uncertain: t.p[0] < (strict ? STRICT_UNCERTAIN : UNCERTAIN), hidden: t.p[0] < NOISE || (t.noise ?? 0) > t.p[0], alternatives: alts, wordEnd: gb.wordEnd, predicted: best }
     }),
   }))
   const base: Reading = {

@@ -3,7 +3,6 @@ __pycache__/
 .pytest_cache/
 backend/data/
 training/data/
-backend/models/glyphnet.pt
 app/node_modules/
 app/dist/
 app/android/app/build/
@@ -21,6 +20,4 @@ app/ios/DerivedData/
 release.keystore
 *.mobileprovision
 *.p12
-
-# Local-only notes
-HOW-TO-RUN-ACTIONS.md
+training/runs/

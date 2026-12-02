@@ -1,0 +1,122 @@
+[
+  {
+    "model": "/tmp/old_model/glyphnet.pt",
+    "params": 364341,
+    "fast": {
+      "handwritten": {
+        "n": 460,
+        "top1": 0.5543,
+        "top5": 0.7391
+      },
+      "ashokan_hw": {
+        "n": 409,
+        "top1": 0.2396,
+        "top5": 0.4841
+      },
+      "lanka_gan": {
+        "n": 882,
+        "top1": 0.5964,
+        "top5": 0.9218
+      },
+      "lanka_photo": {
+        "n": 454,
+        "top1": 0.2511,
+        "top5": 0.4273
+      },
+      "pen_photo": {
+        "n": 115,
+        "top1": 0.1391,
+        "top5": 0.4261
+      },
+      "mean_top1": 0.3561
+    },
+    "thorough": {
+      "handwritten": {
+        "n": 460,
+        "top1": 0.5826,
+        "top5": 0.7739
+      },
+      "ashokan_hw": {
+        "n": 409,
+        "top1": 0.2885,
+        "top5": 0.5477
+      },
+      "lanka_gan": {
+        "n": 882,
+        "top1": 0.6871,
+        "top5": 0.949
+      },
+      "lanka_photo": {
+        "n": 454,
+        "top1": 0.2247,
+        "top5": 0.4031
+      },
+      "pen_photo": {
+        "n": 115,
+        "top1": 0.2087,
+        "top5": 0.5478
+      },
+      "mean_top1": 0.3983
+    }
+  },
+  {
+    "model": "backend/models/glyphnet.pt",
+    "params": 631134,
+    "fast": {
+      "handwritten": {
+        "n": 460,
+        "top1": 0.9522,
+        "top5": 0.9957
+      },
+      "ashokan_hw": {
+        "n": 409,
+        "top1": 0.9902,
+        "top5": 1.0
+      },
+      "lanka_gan": {
+        "n": 882,
+        "top1": 1.0,
+        "top5": 1.0
+      },
+      "lanka_photo": {
+        "n": 454,
+        "top1": 0.5,
+        "top5": 0.6916
+      },
+      "pen_photo": {
+        "n": 115,
+        "top1": 0.8783,
+        "top5": 0.9217
+      },
+      "mean_top1": 0.8641
+    },
+    "thorough": {
+      "handwritten": {
+        "n": 460,
+        "top1": 0.9457,
+        "top5": 0.9957
+      },
+      "ashokan_hw": {
+        "n": 409,
+        "top1": 0.9951,
+        "top5": 1.0
+      },
+      "lanka_gan": {
+        "n": 882,
+        "top1": 1.0,
+        "top5": 1.0
+      },
+      "lanka_photo": {
+        "n": 454,
+        "top1": 0.511,
+        "top5": 0.7115
+      },
+      "pen_photo": {
+        "n": 115,
+        "top1": 0.8783,
+        "top5": 0.9217
+      },
+      "mean_top1": 0.866
+    }
+  }
+]

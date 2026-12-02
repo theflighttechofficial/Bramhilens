@@ -3,6 +3,7 @@ import { GlyphNet, softmax } from './glyphnet'
 import { rgbaToGray } from './imgproc'
 import { TILE } from './normalize'
 import { processGray, type Polarity } from './process'
+import { extraViews, needsMoreViews } from './tta'
 
 const ctx = self as unknown as {
   postMessage: (msg: unknown, transfer?: Transferable[]) => void
@@ -14,7 +15,7 @@ let net: Promise<GlyphNet> | null = null
 type Msg =
   | { type: 'init'; id: number; modelUrl: string }
   | { type: 'vision'; id: number; rgba: ArrayBuffer; w: number; h: number; polarity: Polarity }
-  | { type: 'classify'; id: number; tiles: ArrayBuffer; topK: number }
+  | { type: 'classify'; id: number; tiles: ArrayBuffer; topK: number; thorough?: boolean }
 
 ctx.onmessage = async (e: MessageEvent) => {
   const m = e.data as Msg
@@ -34,11 +35,22 @@ ctx.onmessage = async (e: MessageEvent) => {
       const model = await net
       const tiles = new Float32Array(m.tiles)
       const n = tiles.length / (TILE * TILE)
-      const top: { idx: number[]; p: number[] }[] = []
+      const top: { idx: number[]; p: number[]; noise: number }[] = []
+      const noiseIdx = model.labels.indexOf('noise')
       for (let i = 0; i < n; i++) {
-        const probs = softmax(model.forward(tiles.subarray(i * TILE * TILE, (i + 1) * TILE * TILE)))
-        const order = Array.from(probs.keys()).sort((a, b) => probs[b] - probs[a]).slice(0, m.topK)
-        top.push({ idx: order, p: order.map((k) => probs[k]) })
+        const tile = tiles.subarray(i * TILE * TILE, (i + 1) * TILE * TILE)
+        const probs = softmax(model.forward(tile))
+        if (m.thorough && needsMoreViews(probs, noiseIdx)) {
+          const views = extraViews(tile)
+          for (const v of views) {
+            const pv = softmax(model.forward(v))
+            for (let k = 0; k < probs.length; k++) probs[k] += pv[k]
+          }
+          for (let k = 0; k < probs.length; k++) probs[k] /= views.length + 1
+        }
+        // rank letters only; the "noise" output (not a letter) is reported separately
+        const order = Array.from(probs.keys()).filter((k) => k !== noiseIdx).sort((a, b) => probs[b] - probs[a]).slice(0, m.topK)
+        top.push({ idx: order, p: order.map((k) => probs[k]), noise: noiseIdx >= 0 ? probs[noiseIdx] : 0 })
         ctx.postMessage({ id: m.id, progress: { done: i + 1, total: n } })
       }
       ctx.postMessage({ id: m.id, ok: true, result: { top, labels: model.labels } })

@@ -100,7 +100,7 @@ export function LearnView({ goWrite }: { goWrite: () => void }) {
         <ol>
           <li><b>Clarify.</b> Removes uneven sunlight, smooths grain while keeping edges, boosts local contrast.</li>
           <li><b>Find letters.</b> A morphological filter picks out carved strokes; marks above or beside a letter (vowel signs, the pulli dot) are joined to it.</li>
-          <li><b>Read.</b> A small neural network trained on 47,000 simulated carvings scores 189 letter shapes and keeps the top five.</li>
+          <li><b>Read.</b> A small neural network, trained on real Brahmi letters (handwritten, and modelled on real inscriptions) and simulated carvings, scores 189 letter shapes, sets aside marks that are not letters at all, and keeps the top five.</li>
           <li><b>Explain.</b> A glossary of words common in early cave inscriptions suggests meaning. With an API key, an AI model writes a full translation.</li>
         </ol>
         <p className="muted small">All four steps run on your device. Nothing is uploaded unless you use AI translation.</p>

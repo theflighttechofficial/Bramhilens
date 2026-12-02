@@ -193,7 +193,7 @@ export function ReadView({ engine, online, openScan, onOpened, onSaved, goSettin
         const fresh = (await getScan(openScan.id)) ?? openScan
         const c = await decodeToCanvas(fresh.image)
         canvasRef.current = c
-        const v = await viewsFor(c, fresh.reading.polarity)
+        const v = await viewsFor(c, fresh.reading.darkStrokes ? 'dark' : 'light')
         revokeViews(views)
         setViews(v)
         setReading(fresh.reading)
@@ -410,7 +410,7 @@ export function ReadView({ engine, online, openScan, onOpened, onSaved, goSettin
                   setPhase('processing')
                   const c = await decodeToCanvas(s.image)
                   canvasRef.current = c
-                  const v = await viewsFor(c, s.reading.polarity)
+                  const v = await viewsFor(c, s.reading.darkStrokes ? 'dark' : 'light')
                   revokeViews(views)
                   setViews(v); setReading(s.reading); setScan(s); setPolarity(s.reading.polarity); setPhase('result'); setTab('reading')
                 }} />)}

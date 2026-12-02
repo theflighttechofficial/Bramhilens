@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { EngineState } from '../App'
 import { PRESETS, aiReady, interpret, type Provider } from '../lib/ai'
 import { clearAll, listCorrections, listScans, requestPersistence, storageUsage } from '../lib/db'
-import { isIOS, isStandalone, useAISettings, type Theme } from '../lib/prefs'
+import { isIOS, isStandalone, loadScanMode, loadStrict, saveScanMode, saveStrict, useAISettings, type ScanMode, type Theme } from '../lib/prefs'
 import { download, makeZip } from '../lib/zip'
 import { InstallHelp } from '../components/InstallHelp'
 import { IconDownload, IconSparkle, IconTrash } from '../components/icons'
@@ -21,6 +21,8 @@ const fmt = (b: number) => (b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b > 1e6 ? `
 export function SettingsView({ theme, onTheme, engine, online, onDataChanged }: Props) {
   const [ai, setAI] = useAISettings()
   const [showKey, setShowKey] = useState(false)
+  const [scanMode, setScanMode] = useState<ScanMode>(loadScanMode)
+  const [strict, setStrict] = useState(loadStrict)
   const [test, setTest] = useState<string | null>(null)
   const [testing, setTesting] = useState(false)
   const [usage, setUsage] = useState<{ used: number; quota: number } | null>(null)
@@ -133,6 +135,23 @@ export function SettingsView({ theme, onTheme, engine, online, onDataChanged }: 
       </section>
 
       <section className="card set">
+        <h3>Reading</h3>
+        <div className="seg compact" role="radiogroup" aria-label="Reading mode">
+          {([['thorough', 'Thorough'], ['fast', 'Fast']] as [ScanMode, string][]).map(([k, l]) => (
+            <button key={k} role="radio" aria-checked={scanMode === k} className={scanMode === k ? 'on' : ''}
+              onClick={() => { setScanMode(k); saveScanMode(k) }}>{l}</button>
+          ))}
+        </div>
+        <p className="muted small">{scanMode === 'thorough'
+          ? 'The photo is read both ways (dark and light letters) and the reading that looks most like letters is kept. Unsure letters are read again, slightly turned. Best for worn stone; up to twice as long.'
+          : 'One pass, letters read once. Quickest, for clear and upright carvings.'}</p>
+        <label className="check">
+          <input type="checkbox" checked={strict} onChange={(e) => { setStrict(e.target.checked); saveStrict(e.target.checked) }} />
+          Strict checking — mark every letter the reader is less than 70% sure of (normally 45%)
+        </label>
+      </section>
+
+      <section className="card set">
         <h3>Appearance</h3>
         <div className="seg compact">
           {(['system', 'light', 'dark'] as Theme[]).map((t) => (
@@ -160,11 +179,11 @@ export function SettingsView({ theme, onTheme, engine, online, onDataChanged }: 
       <section className="card set about">
         <h3>About</h3>
         <p><b>BrahmiLens</b> (<span className="tamil">கல்மொழி</span>, “language of stone”) reads and writes Tamil-Brahmi (Tamiḻi), the earliest Tamil script.
-          The reader runs on your device: image clean-up, letter finding and a small neural network trained on simulated carvings.
+          The reader runs on your device: image clean-up, letter finding and a small neural network trained on real handwritten Brahmi letters, letters modelled on real inscriptions, and simulated carvings.
           The writer turns English or Tamil into Tamil-Brahmi and carves it as a stone picture.</p>
         <p className="muted small">Readings are machine output. Check unsure letters and consult an epigraphist before citing.
           Fonts: Noto Sans Brahmi, Noto Serif Tamil (SIL OFL). Map outline: Natural Earth via world-atlas; street map © OpenStreetMap contributors.
-          Built by The Flight Tech Labs. Version 1.0.</p>
+          Built by The Flight Tech Labs. Version 1.1.</p>
         <p className="small"><a href={RELEASES} target="_blank" rel="noreferrer">Android &amp; iPhone apps</a> · <a href={SOURCE_URL} target="_blank" rel="noreferrer">Source code</a></p>
       </section>
     </div>

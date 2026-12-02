@@ -29,7 +29,7 @@ jobs:
       # Secrets can't be used directly in `if:`, so expose "is a release key configured?" as an env var.
       HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v6
         with:
